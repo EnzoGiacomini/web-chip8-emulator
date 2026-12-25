@@ -1,3 +1,5 @@
+import loadROM from "./ROM";
+
 // Inicialize the memory of chip8.
 // Memory is 4 KB (kilobytes), who is equals to 4096 x 8 bits.
 // It is const because the adress of the memory is const, but it can be modified.
