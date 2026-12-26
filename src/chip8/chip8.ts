@@ -85,19 +85,27 @@ export default class Chip8 {
         const rows = N;
         const startRow = this.#registers[Y];
         const startColumn = this.#registers[X];
+        // Register F (16) is used to know if two images touched, so we guarante that It is 0
+        this.#registers[0xf] = 0;
 
         // Loops each row (N)
         for (let i = 0; i < rows; i++) {
           // Loops each bit of the memory adress from I
           for (let j = 0; j < 8; j++) {
+            const displayBit =
+              this.#display[(startRow + i) * 64 + (startColumn + j)];
+            const imageBit = (this.#memory[this.#I + i] >> (7 - j)) & 1;
+            // Checking if there is a colision:
+            this.#registers[0xf] =
+              (displayBit & imageBit) | this.#registers[0xf];
+
             // How it works:
-            // The current bit is [X + i][Y + j] in linear array logic
+            // The current bit is [Y + i][X + j] in linear array logic
             // It does a XOR with the bit of the memory adress from I
             // So it flips the bit
             // 7 - j: column 0 (left) gets the first bit on the left
             this.#display[(startRow + i) * 64 + (startColumn + j)] =
-              this.#display[(startRow + i) * 64 + (startColumn + j)] ^
-              ((this.#memory[this.#I + i] >> (7 - j)) & 1);
+              displayBit ^ imageBit;
           }
         }
         break;
