@@ -82,47 +82,41 @@ export default class Chip8 {
         this.#I = NNN;
         break;
       case 0xd:
-        const rows = N;
-        let startRow = this.#registers[Y];
-        // Chip8 wraps the number until it fits the 32 rows
-        while (startRow > 31) {
-          startRow -= 32;
-        }
-        let startColumn = this.#registers[X];
-        // Chip8 wraps the number until it fits the 64 columns
-        while (startColumn > 63) {
-          startColumn -= 64;
-        }
         // Register F (16) is used to know if two images touched, so we guarante that It is 0
         this.#registers[0xf] = 0;
 
-        // Loops each row (N)
-        for (let i = 0; i < rows; i++) {
-          // Loops each bit of the memory adress from I
-          // If the row is out of range, break.
-          if (startRow + i > 31) break;
-          for (let j = 0; j < 8; j++) {
-            // If the column is out of range, continue.
-            if (startColumn + j > 63) continue;
-            const displayBit =
-              this.#display[(startRow + i) * 64 + (startColumn + j)];
-            const imageBit = (this.#memory[this.#I + i] >> (7 - j)) & 1;
-            // Checking if there is a colision:
-            this.#registers[0xf] =
-              (displayBit & imageBit) | this.#registers[0xf];
-
-            // How it works:
-            // The current bit is [Y + i][X + j] in linear array logic
-            // It does a XOR with the bit of the memory adress from I
-            // So it flips the bit
-            // 7 - j: column 0 (left) gets the first bit on the left
-            this.#display[(startRow + i) * 64 + (startColumn + j)] =
-              displayBit ^ imageBit;
-          }
-        }
+        // Calls the aux function that have the main logic of the instruction.
+        // % to wrap the X and Y
+        this.#drawOnScren(N, this.#registers[X] % 64, this.#registers[Y] % 32);
         break;
       default:
         throw new Error("Unknow Instruction: " + type);
+    }
+  }
+
+  #drawOnScren(rows: number, startColumn: number, startRow: number) {
+    // Loops each row (N)
+    for (let i = 0; i < rows; i++) {
+      // Loops each bit of the memory adress from I
+      // If the row is out of range, break.
+      if (startRow + i > 31) break;
+      for (let j = 0; j < 8; j++) {
+        // If the column is out of range, continue.
+        if (startColumn + j > 63) continue;
+        const displayBit =
+          this.#display[(startRow + i) * 64 + (startColumn + j)];
+        const imageBit = (this.#memory[this.#I + i] >> (7 - j)) & 1;
+        // Checking if there is a colision:
+        this.#registers[0xf] = (displayBit & imageBit) | this.#registers[0xf];
+
+        // How it works:
+        // The current bit is [Y + i][X + j] in linear array logic
+        // It does a XOR with the bit of the memory adress from I
+        // So it flips the bit
+        // 7 - j: column 0 (left) gets the first bit on the left
+        this.#display[(startRow + i) * 64 + (startColumn + j)] =
+          displayBit ^ imageBit;
+      }
     }
   }
 
