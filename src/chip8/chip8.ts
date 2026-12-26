@@ -83,15 +83,27 @@ export default class Chip8 {
         break;
       case 0xd:
         const rows = N;
-        const startRow = this.#registers[Y];
-        const startColumn = this.#registers[X];
+        let startRow = this.#registers[Y];
+        // Chip8 wraps the number until it fits the 32 rows
+        while (startRow > 31) {
+          startRow -= 32;
+        }
+        let startColumn = this.#registers[X];
+        // Chip8 wraps the number until it fits the 64 columns
+        while (startColumn > 63) {
+          startColumn -= 64;
+        }
         // Register F (16) is used to know if two images touched, so we guarante that It is 0
         this.#registers[0xf] = 0;
 
         // Loops each row (N)
         for (let i = 0; i < rows; i++) {
           // Loops each bit of the memory adress from I
+          // If the row is out of range, break.
+          if (startRow + i > 31) break;
           for (let j = 0; j < 8; j++) {
+            // If the column is out of range, continue.
+            if (startColumn + j > 63) continue;
             const displayBit =
               this.#display[(startRow + i) * 64 + (startColumn + j)];
             const imageBit = (this.#memory[this.#I + i] >> (7 - j)) & 1;
