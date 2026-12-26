@@ -1,3 +1,13 @@
+// Type of object to the decoded instruction
+type Decoded = {
+  type: number;
+  X: number;
+  Y: number;
+  N: number;
+  NN: number;
+  NNN: number;
+};
+
 // Class of chip8 to hold the state of the chip
 export default class Chip8 {
   #memory: Uint8Array;
@@ -25,6 +35,53 @@ export default class Chip8 {
 
   getMemory() {
     return this.#memory;
+  }
+
+  getRegisters() {
+    return this.#registers;
+  }
+
+  getIndex() {
+    return this.#I;
+  }
+
+  getPC() {
+    return this.#PC;
+  }
+
+  execute(decInstruction: Decoded) {
+    const { type, X, Y, N, NN, NNN } = decInstruction;
+    switch (type) {
+      case 0x0:
+        if (NN === 0xe0) {
+          // 0x00E0 = clear display
+          // Make every bit equals 0 (off)
+          this.#display = this.#display.fill(0);
+        } else {
+          throw new Error("PC went to empty memory.");
+        }
+        break;
+      case 0x1:
+        // Jump to NNN
+        this.#PC = NNN;
+        break;
+      case 0x6:
+        // Put NN in register X
+        this.#registers[X] = NN;
+        break;
+      case 0x7:
+        // Add NN in register X
+        this.#registers[X] = this.#registers[X] + NN;
+        break;
+      case 0xa:
+        // Put NNN in I
+        this.#I = NNN;
+        break;
+      case 0xd:
+        throw new Error("Not implemented.");
+      default:
+        throw new Error("Unknow Instruction: " + type);
+    }
   }
 
   // decode function: responsable for decode the instruction (to separate the instruction in an object of informations)
