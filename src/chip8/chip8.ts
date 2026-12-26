@@ -82,24 +82,28 @@ export default class Chip8 {
         this.#I = NNN;
         break;
       case 0xd:
+        // Wraps row and column number
+        const sColumn = this.#registers[X] % 64;
+        const sRow = this.#registers[Y] % 32;
+
         // Register F (16) is used to know if two images touched, so we guarante that It is 0
         this.#registers[0xf] = 0;
 
         // Calls the aux function that have the main logic of the instruction.
         // % to wrap the X and Y
-        this.#drawOnScren(N, this.#registers[X] % 64, this.#registers[Y] % 32);
+        this.#drawOnScreen(N, sColumn, sRow);
         break;
       default:
         throw new Error("Unknow Instruction: " + type);
     }
   }
 
-  #drawOnScren(rows: number, startColumn: number, startRow: number) {
+  #drawOnScreen(rows: number, startColumn: number, startRow: number) {
     // Loops each row (N)
     for (let i = 0; i < rows; i++) {
-      // Loops each bit of the memory adress from I
       // If the row is out of range, break.
       if (startRow + i > 31) break;
+      // Loops each bit of the memory adress from I
       for (let j = 0; j < 8; j++) {
         // If the column is out of range, continue.
         if (startColumn + j > 63) continue;
