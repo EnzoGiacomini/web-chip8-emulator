@@ -1,6 +1,6 @@
-// File of function responsable for print the display on console.log
+// File with the function responsible for printing the display with console.log
 
-// Aux function to give the row equals the memory
+// Aux function to build a row from the display
 function buildRow(display: Uint8Array, row: number) {
   const displayRow: string[] = Array(64).fill("·");
 
@@ -13,7 +13,7 @@ function buildRow(display: Uint8Array, row: number) {
   return displayRow;
 }
 
-// Main function: joins the rows in a array of string and then join everything in just one string
+// Main function: puts the rows in an array of strings and then joins everything into just one string
 export default function consoleDisplay(display: Uint8Array) {
   const rowsOfTheDisplay: string[] = Array(32);
 

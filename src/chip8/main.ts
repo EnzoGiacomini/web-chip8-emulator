@@ -13,7 +13,7 @@ fileInput.addEventListener("change", async () => {
 
   await loadROM(file, machine.getMemory());
 
-  console.log("File loaded sucessfully");
+  console.log("File loaded successfully");
 
   for (let i = 0; i < 50; i++) {
     machine.cycle();
