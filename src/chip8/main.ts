@@ -1,5 +1,6 @@
 import Chip8 from "./chip8"; // The chip.
 import loadROM from "./ROM";
+import consoleDisplay from "./consoleDisplay";
 
 const machine = new Chip8();
 
@@ -17,4 +18,6 @@ fileInput.addEventListener("change", async () => {
   for (let i = 0; i < 50; i++) {
     machine.cycle();
   }
+
+  consoleDisplay(machine.getDisplay());
 });
