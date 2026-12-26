@@ -8,7 +8,7 @@ async function ROMtoArrayOfBytes(file: File) {
   return bytes;
 }
 
-function BytesToMemory(bytes: Uint8Array, memory: Uint8Array) {
+function bytesToMemory(bytes: Uint8Array, memory: Uint8Array) {
   // Checks if the ROM is bigger than the memory can handle.
   if (bytes.length > memory.length - PROGRAM_START) {
     throw new Error("ROM is too big.");
@@ -25,5 +25,5 @@ export default async function loadROM(file: File, memory: Uint8Array) {
   if (!file) throw new Error("There was an error with the file of the ROM");
   const bytes = await ROMtoArrayOfBytes(file);
 
-  BytesToMemory(bytes, memory);
+  bytesToMemory(bytes, memory);
 }

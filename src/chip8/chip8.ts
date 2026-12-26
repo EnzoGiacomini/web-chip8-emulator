@@ -53,7 +53,15 @@ export default class Chip8 {
     return this.#display;
   }
 
-  execute(decInstruction: Decoded) {
+  // Cycle function: fetch -> decode -> execute
+  cycle() {
+    const instruction = this.#fetchInstruction();
+    const decInstruction = this.#decodeInstruction(instruction);
+    this.#execute(decInstruction);
+  }
+
+  // Execute function: receive the decoded instruction and execute based on the instruction
+  #execute(decInstruction: Decoded) {
     const { type, X, Y, N, NN, NNN } = decInstruction;
     switch (type) {
       case 0x0:
@@ -98,6 +106,7 @@ export default class Chip8 {
     }
   }
 
+  // Aux function from 0xD instruction
   #drawOnScreen(rows: number, startColumn: number, startRow: number) {
     // Loops each row (N)
     for (let i = 0; i < rows; i++) {
@@ -124,8 +133,8 @@ export default class Chip8 {
     }
   }
 
-  // decode function: responsable for decode the instruction (to separate the instruction in an object of informations)
-  decodeInstruction(instruction: number) {
+  // Decode function: responsable for decode the instruction (to separate the instruction in an object of informations)
+  #decodeInstruction(instruction: number) {
     // ex: 0xA2F0
     const type = instruction >> 12; // type = first digit (A)
     const X = (instruction >> 8) & 0x0f; // X = second digit (2)
@@ -139,8 +148,8 @@ export default class Chip8 {
     return decodedInstruction;
   }
 
-  // fetch function: responsable for join two bytes and transform it into an instruction
-  fetchInstruction() {
+  // Fetch function: responsable for join two bytes and transform it into an instruction
+  #fetchInstruction() {
     const firstByte = this.#memory[this.#PC];
     const secondByte = this.#memory[this.#PC + 1];
 
