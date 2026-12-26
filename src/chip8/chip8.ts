@@ -27,6 +27,22 @@ export default class Chip8 {
     return this.#memory;
   }
 
+  // decode function: responsable for decode the instruction (to separate the instruction in an object of informations)
+  decodeInstruction(instruction: number) {
+    // ex: 0xA2F0
+    const type = instruction >> 12; // type = first digit (A)
+    const X = (instruction >> 8) & 0x0f; // X = second digit (2)
+    const Y = (instruction >> 4) & 0x0f; // Y = third digit (F)
+    const N = instruction & 0x0f; // N = last digit (0)
+    const NN = instruction & 0xff; // NN = last two digits (F0)
+    const NNN = instruction & 0xfff; // NNN = last three digits (2F0)
+
+    const decodedInstruction = { type, X, Y, N, NN, NNN };
+
+    return decodedInstruction;
+  }
+
+  // fetch function: responsable for join two bytes and transform it into an instruction
   fetchInstruction() {
     const firstByte = this.#memory[this.#PC];
     const secondByte = this.#memory[this.#PC + 1];
