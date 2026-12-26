@@ -7,7 +7,11 @@
         <title>web-chip8-emulator</title>
     </head>
     <body>
-        <div id="app"></div>
+        <div id="app">
+            <label for="ROM-FILE">Choose a ROM file:</label>
+            <br />
+            <input type="file" id="ROM-FILE" name="ROM-FILE" accept=".ch8" />
+        </div>
         <script type="module" src="/src/chip8/main.ts"></script>
     </body>
 </html>

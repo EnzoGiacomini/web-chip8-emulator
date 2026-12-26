@@ -3,6 +3,18 @@ import loadROM from "./ROM";
 
 const machine = new Chip8();
 
-for (let i = 0; i < 50; i++) {
-  machine.cycle();
-}
+const fileInput = document.querySelector<HTMLInputElement>("#ROM-FILE")!;
+
+fileInput.addEventListener("change", async () => {
+  const file = fileInput.files?.[0];
+
+  if (!file) return;
+
+  await loadROM(file, machine.getMemory());
+
+  console.log("File loaded sucessfully");
+
+  for (let i = 0; i < 50; i++) {
+    machine.cycle();
+  }
+});
