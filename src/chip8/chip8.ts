@@ -49,6 +49,10 @@ export default class Chip8 {
     return this.#PC;
   }
 
+  getDisplay() {
+    return this.#display;
+  }
+
   execute(decInstruction: Decoded) {
     const { type, X, Y, N, NN, NNN } = decInstruction;
     switch (type) {
@@ -78,7 +82,25 @@ export default class Chip8 {
         this.#I = NNN;
         break;
       case 0xd:
-        throw new Error("Not implemented.");
+        const rows = N;
+        const startRow = this.#registers[Y];
+        const startColumn = this.#registers[X];
+
+        // Loops each row (N)
+        for (let i = 0; i < rows; i++) {
+          // Loops each bit of the memory adress from I
+          for (let j = 0; j < 8; j++) {
+            // How it works:
+            // The current bit is [X + i][Y + j] in linear array logic
+            // It does a XOR with the bit of the memory adress from I
+            // So it flips the bit
+            // 7 - j: column 0 (left) gets the first bit on the left
+            this.#display[(startRow + i) * 64 + (startColumn + j)] =
+              this.#display[(startRow + i) * 64 + (startColumn + j)] ^
+              ((this.#memory[this.#I + i] >> (7 - j)) & 1);
+          }
+        }
+        break;
       default:
         throw new Error("Unknow Instruction: " + type);
     }
