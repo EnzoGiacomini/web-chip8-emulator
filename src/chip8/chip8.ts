@@ -22,6 +22,7 @@ export default class Chip8 {
   #soundTimer: number;
   #display: Uint8Array;
   #keyBoard: boolean[];
+  #keyPressed: number | undefined;
 
   constructor() {
     this.#memory = new Uint8Array(4096); // Memory of 4 KB
@@ -36,6 +37,7 @@ export default class Chip8 {
     this.#soundTimer = 0;
     this.#display = new Uint8Array(64 * 32); // Screen 64 x 32
     this.#keyBoard = new Array(16).fill(false); // An array to control if the key is pressed or not.
+    this.#keyPressed = undefined; // The key that FX0A is waiting for (undefined = no key)
   }
 
   getMemory() {
@@ -173,14 +175,24 @@ export default class Chip8 {
         this.#registers[X] = this.#delayTimer;
         break;
       case 0x0a: {
-        // Waits until a key is pressed and puts the key pressed in reg[X]
-        const indexOfKey = this.#keyBoard.indexOf(true); // check if there's any key pressed
-        if (indexOfKey === -1) {
-          this.#PC -= 2; // Goes back to the same instruction (loops until a key is pressed)
-        } else {
-          this.#registers[X] = indexOfKey;
-        }
+        // Waits until a key is pressed AND released, then puts it in reg[X]
 
+        // There is no saved key
+        if (this.#keyPressed === undefined) {
+          const key = this.#keyBoard.indexOf(true); // -1 if nothing is pressed
+          // A key is pressed -> saves it
+          if (key !== -1) this.#keyPressed = key;
+          this.#PC -= 2; // Waits in both cases
+        }
+        // The saved key is still down -> waits
+        else if (this.#keyBoard[this.#keyPressed]) {
+          this.#PC -= 2;
+        }
+        // The saved key was released -> puts it in reg[X] and continues
+        else {
+          this.#registers[X] = this.#keyPressed;
+          this.#keyPressed = undefined; // Ready for the next FX0A
+        }
         break;
       }
       case 0x15:
