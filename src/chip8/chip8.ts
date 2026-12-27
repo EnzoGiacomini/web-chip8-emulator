@@ -36,11 +36,11 @@ export default class Chip8 {
     this.#delayTimer = 0;
     this.#soundTimer = 0;
     this.#display = new Uint8Array(64 * 32); // Screen 64 x 32
-    this.#keyBoard = new Array(16).fill(false); // An array to control if the key is pressed or not.
+    this.#keyBoard = new Array(16).fill(false); // Holds the state of the 16 keys (true = pressed)
     this.#keyPressed = undefined; // The key that FX0A is waiting for (undefined = no key)
   }
 
-  // Getters to acess private variable
+  // Getters to access the private fields
   getMemory() {
     return this.#memory;
   }
@@ -60,7 +60,7 @@ export default class Chip8 {
     return this.#soundTimer;
   }
 
-  // Setter used to set true or false the pressed key
+  // Sets a key as pressed (true) or released (false)
   setKey(key: number, isPressed: boolean) {
     this.#keyBoard[key] = isPressed;
   }
@@ -72,7 +72,7 @@ export default class Chip8 {
     this.#execute(decInstruction);
   }
 
-  // Update the timers - if timer is greater than 0, subtract.
+  // Updates the timers: if a timer is greater than 0, subtracts 1
   updateTimers() {
     if (this.#delayTimer > 0) {
       this.#delayTimer--;
@@ -83,7 +83,7 @@ export default class Chip8 {
   }
 
   // Execute function: receives the decoded instruction and executes it
-  // a really big switch case
+  // It's a really big switch case
   #execute(decInstruction: Decoded) {
     const { type, X, Y, N, NN, NNN } = decInstruction;
     switch (type) {
@@ -91,41 +91,41 @@ export default class Chip8 {
         this.#zeroType(NN, NNN);
         break;
       case 0x1:
-        // Jump to NNN
+        // Jumps to NNN
         this.#PC = NNN;
         break;
       case 0x2:
-        this.#subRotineJump(NNN);
+        this.#subroutineJump(NNN);
         break;
       case 0x3:
-        // if X === NN, then jumps the next instruction
+        // if X === NN, skips the next instruction
         if (this.#registers[X] === NN) this.#PC += 2;
         break;
       case 0x4:
-        // if X !== NN, then jumps the next instruction
+        // if X !== NN, skips the next instruction
         if (this.#registers[X] !== NN) this.#PC += 2;
         break;
       case 0x5:
-        // if X === Y, then jumps the next instruction
+        // if X === Y, skips the next instruction
         if (this.#registers[X] === this.#registers[Y]) this.#PC += 2;
         break;
       case 0x6:
-        // Put NN in register X
+        // Puts NN in register X
         this.#registers[X] = NN;
         break;
       case 0x7:
-        // Add NN to register X
+        // Adds NN to register X
         this.#registers[X] = this.#registers[X] + NN;
         break;
       case 0x8:
         this.#logicalAndMath8SwitchCase(decInstruction);
         break;
       case 0x9:
-        // if X !== Y, then jumps the next instruction
+        // if X !== Y, skips the next instruction
         if (this.#registers[X] !== this.#registers[Y]) this.#PC += 2;
         break;
       case 0xa:
-        // Put NNN in I
+        // Puts NNN in I
         this.#I = NNN;
         break;
       case 0xb:
@@ -150,20 +150,20 @@ export default class Chip8 {
     }
   }
 
-  // Aux function to shorter the key skip instruction (0xe)
+  // Aux function for the key skip instructions (type E)
   #keySkipInstruction(NN: number, X: number) {
     if (NN === 0x9e) {
-      // Skip the instruction if the key in register X is pressed
+      // Skips the next instruction if the key in register X is pressed
       if (this.#keyBoard[this.#registers[X] % 16]) this.#PC += 2;
     } else if (NN === 0xa1) {
-      // Skip the instruction if the key in register X is NOT pressed
+      // Skips the next instruction if the key in register X is NOT pressed
       if (!this.#keyBoard[this.#registers[X] % 16]) this.#PC += 2;
     } else {
-      throw new Error("Unknow type E instruction.");
+      throw new Error("Unknown type E instruction.");
     }
   }
 
-  // Aux function to shorter the draw type (0xd)
+  // Aux function for the draw instruction (type D)
   #drawType(X: number, Y: number, N: number) {
     // Wraps the column and row numbers
     const sColumn = this.#registers[X] % 64;
@@ -176,11 +176,11 @@ export default class Chip8 {
     this.#drawOnScreen(N, sColumn, sRow);
   }
 
-  // Aux function to simplify the switch case inside the type F instruction.
+  // Aux function to simplify the switch case of the type F instructions
   #fTypeSwitchCase(NN: number, X: number) {
     switch (NN) {
       case 0x1e:
-        // Adds the reg[X] in I
+        // Adds reg[X] to I
         this.#I += this.#registers[X];
         break;
       case 0x07:
@@ -221,7 +221,7 @@ export default class Chip8 {
         this.#I = FONT_START + (this.#registers[X] % 16) * 5;
         break;
       case 0x33: {
-        // Gets the number from reg[X] and put every digit in a sequence of the memory from I
+        // Gets the number from reg[X] and puts its 3 digits in memory, starting at I
         if (this.#I + 2 > 0xfff) {
           throw new Error(
             "Index tried to reach an address outside of the memory",
@@ -241,7 +241,7 @@ export default class Chip8 {
         break;
       }
       case 0x55: {
-        // Copies all 0 to X registers to the memory, starting at I
+        // Copies registers 0 to X to the memory, starting at I
         const maxReg = X;
 
         if (this.#I + maxReg > 0xfff) {
@@ -256,7 +256,7 @@ export default class Chip8 {
         break;
       }
       case 0x65: {
-        // Copies memory into regs from 0 to X, starting at I
+        // Copies the memory to registers 0 to X, starting at I
         const maxReg = X;
 
         if (this.#I + maxReg > 0xfff) {
@@ -271,40 +271,40 @@ export default class Chip8 {
         break;
       }
       default:
-        throw new Error("Unknow type F instruction.");
+        throw new Error("Unknown type F instruction.");
     }
   }
 
-  // Aux function to get a random integer number with max.
+  // Aux function to get a random integer from 0 to max - 1
   #getRandomInt(max: number) {
     return Math.floor(Math.random() * max);
   }
 
-  // Aux function to organize better the if-else from type 0 instruction.
+  // Aux function to better organize the if-else of the type 0 instructions
   #zeroType(NN: number, NNN: number) {
     if (NN === 0xe0) {
       // 0x00E0 = clear display
       // Makes every pixel equal to 0 (off)
       this.#display = this.#display.fill(0);
     } else if (NNN === 0x0ee && this.#SP > 0) {
-      // Ends the function and goes back to the saved address in Stack
+      // Ends the function and goes back to the address saved in the stack
       this.#PC = this.#stack[this.#SP - 1];
       this.#SP -= 1;
     } else {
-      throw new Error("PC went to empty memory.");
+      throw new Error("Unknown type 0 instruction, or the stack is empty.");
     }
   }
 
-  // Aux function to simplify the logit of the sub-rotine.
-  #subRotineJump(NNN: number) {
-    if (this.#SP === 16) throw new Error("SP went to an overflow.");
-    // Jump to NNN, but it saves the current address to come back (sub-rotine)
+  // Aux function to simplify the logic of the subroutine
+  #subroutineJump(NNN: number) {
+    if (this.#SP === 16) throw new Error("Stack overflow.");
+    // Jumps to NNN, but saves the current address to come back later (subroutine)
     this.#stack[this.#SP] = this.#PC; // Saves PC
-    this.#SP += 1; // Advances the pointer of the Stack
+    this.#SP += 1; // Advances the stack pointer
     this.#PC = NNN;
   }
 
-  // Aux function to simplify the switch inside another switch in type 8 instruction
+  // Aux function to simplify the switch inside another switch in the type 8 instructions
   #logicalAndMath8SwitchCase(dec: Decoded) {
     switch (dec.N) {
       case 0x0:
@@ -346,7 +346,7 @@ export default class Chip8 {
       }
       case 0x6: {
         // X = X >> 1
-        // reg[F] holds the bit who falls out
+        // reg[F] holds the bit that falls out
         const flag = this.#registers[dec.X] & 1;
         this.#registers[dec.X] = this.#registers[dec.X] >> 1;
         this.#registers[0xf] = flag;
@@ -363,7 +363,7 @@ export default class Chip8 {
       }
       case 0xe: {
         // X = X << 1
-        // reg[F] holds the bit who falls out
+        // reg[F] holds the bit that falls out
         const flag = (this.#registers[dec.X] >> 7) & 1;
         this.#registers[dec.X] = this.#registers[dec.X] << 1;
         this.#registers[0xf] = flag;

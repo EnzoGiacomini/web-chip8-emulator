@@ -1,6 +1,6 @@
 // File with the function responsible for printing the display with console.log
-// PUT ASIDE - used during the build of the chip8.
-// still works if you wanna try it
+// NOT USED NOW - it was used while building the chip8.
+// It still works if you want to try it
 
 // Aux function to build a row from the display
 function buildRow(display: Uint8Array, row: number) {

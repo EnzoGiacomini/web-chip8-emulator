@@ -1,4 +1,4 @@
-const PROGRAM_START = 0x200; // The memory before 0x200 is just for the chip8.
+const PROGRAM_START = 0x200; // The memory before 0x200 is reserved for the chip8.
 
 // Auxiliary function to return an array of bytes from a file
 async function ROMtoArrayOfBytes(file: File) {
@@ -8,9 +8,9 @@ async function ROMtoArrayOfBytes(file: File) {
   return bytes;
 }
 
-// Auxiliary function who takes the bytes array to memory
+// Auxiliary function that copies the array of bytes to the memory
 function bytesToMemory(bytes: Uint8Array, memory: Uint8Array) {
-  // Checks if the ROM is bigger than the memory can hold.
+  // Checks if the ROM is too big for the memory
   if (bytes.length > memory.length - PROGRAM_START) {
     throw new Error("ROM is too big.");
   }

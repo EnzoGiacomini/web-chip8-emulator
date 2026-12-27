@@ -7,7 +7,7 @@ export default function showCanvasDisplay(
 ) {
   const ctx = canvas.getContext("2d")!;
 
-  // Loops throw every pixel, drawing according to the display
+  // Loops through every pixel, drawing according to the display
   for (let i = 0; i < 32; i++) {
     for (let j = 0; j < 64; j++) {
       display[i * 64 + j] === 1
