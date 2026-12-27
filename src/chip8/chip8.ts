@@ -1,3 +1,5 @@
+import { FONT, FONT_START } from "./font";
+
 // Type for the decoded instruction
 type Decoded = {
   type: number;
@@ -22,6 +24,7 @@ export default class Chip8 {
 
   constructor() {
     this.#memory = new Uint8Array(4096); // Memory of 4 KB
+    this.#memory.set(FONT, FONT_START); // Copies the font to the memory
     this.#registers = new Uint8Array(16); // 16 regs of 8 bits
     this.#stack = new Uint16Array(16); // Stack of 16 bits with 16 positions
     this.#PC = 0x200; // Program Counter that starts at 0x200 (the memory below it is reserved for the chip)
