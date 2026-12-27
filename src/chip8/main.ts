@@ -13,6 +13,44 @@ ctx.fillRect(0, 0, 640, 320);
 // Controls the loops
 let ticket = 0;
 
+// Controls the chip outside the addEventListener
+let chipReference: Chip8 | undefined;
+
+// Dictionary for every key on computer to chip8
+const CONTROLS: Record<string, number> = {
+  "1": 0x1,
+  "2": 0x2,
+  "3": 0x3,
+  "4": 0xc,
+  Q: 0x4,
+  W: 0x5,
+  E: 0x6,
+  R: 0xd,
+  A: 0x7,
+  S: 0x8,
+  D: 0x9,
+  F: 0xe,
+  Z: 0xa,
+  X: 0x0,
+  C: 0xb,
+  V: 0xf,
+};
+
+// addEventListener of keydown and keyup to communicate with chip8
+window.addEventListener("keydown", (e) => {
+  const action = CONTROLS[e.key.toUpperCase()];
+  if (action === undefined) return;
+
+  chipReference?.setKey(action, true);
+});
+
+window.addEventListener("keyup", (e) => {
+  const action = CONTROLS[e.key.toUpperCase()];
+  if (action === undefined) return;
+
+  chipReference?.setKey(action, false);
+});
+
 fileInput.addEventListener("change", async () => {
   const machine = new Chip8(); // Creates a new chip8 every new ROM.
 
@@ -24,6 +62,8 @@ fileInput.addEventListener("change", async () => {
   cancelAnimationFrame(ticket);
 
   await loadROM(file, machine.getMemory());
+
+  chipReference = machine; // Reference to the chip, so keydown and keyup can work outside of this addEventListener
 
   console.log("File loaded successfully");
 
@@ -37,6 +77,8 @@ fileInput.addEventListener("change", async () => {
     showCanvasDisplay(machine.getDisplay(), canvas);
     // We save the ticket of the frame to be able to cancel after.
     ticket = requestAnimationFrame(frame);
+    // Update the timers 60 times per second
+    machine.updateTimers();
   }
 
   frame();
