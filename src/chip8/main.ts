@@ -1,22 +1,22 @@
 import Chip8 from "./chip8"; // The chip.
-import loadROM from "./ROM";
-import showCanvasDisplay from "./display";
+import loadROM from "./ROM"; // ROM functions
+import showCanvasDisplay from "./display"; // Display function
 
-const fileInput = document.querySelector<HTMLInputElement>("#ROM-FILE")!;
-const canvas = document.querySelector<HTMLCanvasElement>("#main-canvas")!;
-const ctx = canvas.getContext("2d")!;
+const fileInput = document.querySelector<HTMLInputElement>("#ROM-FILE")!; // File input from HTML
+const canvas = document.querySelector<HTMLCanvasElement>("#main-canvas")!; // Canvas from HTML
+const ctx = canvas.getContext("2d")!; // The "paintbrush" of the canvas
 
 // Starts the display off.
 ctx.fillStyle = "black";
 ctx.fillRect(0, 0, 640, 320);
 
-// Controls the loops
+// Number of the next requested frame, used to cancel it
 let ticket = 0;
 
-// Controls the chip outside the addEventListener
+// The current chip, so the keyboard events can use it
 let chipReference: Chip8 | undefined;
 
-// Dictionary for every key on computer to chip8
+// Dictionary from the computer keys to the chip8 keys
 const CONTROLS: Record<string, number> = {
   "1": 0x1,
   "2": 0x2,
@@ -36,9 +36,9 @@ const CONTROLS: Record<string, number> = {
   V: 0xf,
 };
 
-// addEventListener of keydown and keyup to communicate with chip8
+// Tells the chip when a key is pressed or released
 window.addEventListener("keydown", (e) => {
-  const action = CONTROLS[e.key.toUpperCase()];
+  const action = CONTROLS[e.key.toUpperCase()]; // Gets the chip8 key
   if (action === undefined) return;
 
   chipReference?.setKey(action, true);
@@ -54,68 +54,73 @@ window.addEventListener("keyup", (e) => {
 // Audio:
 
 const audio = new AudioContext();
-const bip = audio.createOscillator();
+const beep = audio.createOscillator();
 const volume = audio.createGain();
 volume.gain.value = 0; // Starts muted
-bip.connect(volume);
+// Connects: oscillator -> volume -> speaker
+beep.connect(volume);
 volume.connect(audio.destination);
 
-// Starts audio when browser opens
-bip.start();
+// Starts the audio when the page opens (still muted)
+beep.start();
 
+// Runs when the user chooses a ROM
 fileInput.addEventListener("change", async () => {
-  const machine = new Chip8(); // Creates a new chip8 every new ROM.
+  const machine = new Chip8(); // Creates a new chip8 for every new ROM
 
-  const file = fileInput.files?.[0];
+  const file = fileInput.files?.[0]; // Gets the file
 
   if (!file) return;
 
-  // Cancels the old frame at the start, so when the new ROM is send, it cancel the frame of the old one.
+  // Cancels the next frame of the old ROM, so only one game runs at a time
   cancelAnimationFrame(ticket);
-  // Stop the old sound
+  // Stops the old sound
   volume.gain.value = 0;
 
+  // Loads the ROM file into the memory
   await loadROM(file, machine.getMemory());
 
-  // After loading the ROM, resume the audio
+  // Browsers keep the audio paused until the user does something, so we resume it here
   await audio.resume();
 
-  chipReference = machine; // Reference to the chip, so keydown and keyup can work outside of this addEventListener
+  chipReference = machine; // Now keydown and keyup use the new chip
 
-  console.log("File loaded successfully");
-
+  // Saves when the last frame ran, to keep the same speed on different screens
   let lastFrameStartTime = 0;
 
+  // Works like a loop that runs the game at about 60 frames per second
   function frame(now: number) {
-    // We save the ticket of the frame to be able to cancel after.
-    // and we always request the next frame.
+    // Always requests the next frame, and saves its ticket to be able to cancel it later
     ticket = requestAnimationFrame(frame);
 
-    // if now - the momento the fisrt frame started is less than 16, waits
-    // else save the new time and keep going.
-    // this is important to different monitor hz (60 - 120 - 240)hz.
-    // monitor with hz there aren't * of 60hz will lose some ms (slower).
+    // If less than 16 ms passed since the last frame, waits.
+    // Otherwise, saves the new time and continues.
+    // This keeps the same speed on 60, 120 and 240 Hz screens.
+    // On other screens (like 75 or 144 Hz), the game runs slower.
     if (now - lastFrameStartTime < 16) return; // Too early, wait
     lastFrameStartTime = now;
 
     // Runs 10 cycles per frame
-    // 60 frames per second
-    // so: 600 cycles per second -> 600 instructions per second
-    // depending on the game ROM, it will be necessary to change the value of cycles per frame
+    // 60 frames per second x 10 cycles = 600 instructions per second
+    // Some games may need a different number of cycles per frame
     for (let i = 0; i < 10; i++) {
       machine.cycle();
     }
+
+    // Updates the canvas according to the display
     showCanvasDisplay(machine.getDisplay(), canvas);
 
-    // If the soundTimer is greater than 0, turn volume 0.1 or keep it, else mute
+    // If the sound timer is greater than 0, plays the beep. Otherwise, mutes it
     if (machine.getSoundTimer() > 0) {
       volume.gain.value = 0.1;
     } else {
       volume.gain.value = 0;
     }
-    // Update the timers 60 times per second
+
+    // Updates the timers 60 times per second
     machine.updateTimers();
   }
 
+  // Calls the first frame (starts the chip8)
   frame(0);
 });
