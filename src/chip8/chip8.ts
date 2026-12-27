@@ -65,28 +65,14 @@ export default class Chip8 {
     const { type, X, Y, N, NN, NNN } = decInstruction;
     switch (type) {
       case 0x0:
-        if (NN === 0xe0) {
-          // 0x00E0 = clear display
-          // Makes every pixel equal to 0 (off)
-          this.#display = this.#display.fill(0);
-        } else if (NNN === 0x0ee && this.#SP > 0) {
-          // Ends the function and goes back to the saved address in Stack
-          this.#PC = this.#stack[this.#SP - 1];
-          this.#SP -= 1;
-        } else {
-          throw new Error("PC went to empty memory.");
-        }
+        this.#zeroType(NN, NNN);
         break;
       case 0x1:
         // Jump to NNN
         this.#PC = NNN;
         break;
       case 0x2:
-        if (this.#SP === 16) throw new Error("SP went to an overflow.");
-        // Jump to NNN, but it saves the current address to come back (sub-rotine)
-        this.#stack[this.#SP] = this.#PC; // Saves PC
-        this.#SP += 1; // Advances the pointer of the Stack
-        this.#PC = NNN;
+        this.#subRotineJump(NNN);
         break;
       case 0x3:
         // if X === NN, then jumps the next instruction
@@ -133,6 +119,28 @@ export default class Chip8 {
       default:
         throw new Error("Unknown instruction: " + type);
     }
+  }
+
+  #zeroType(NN: number, NNN: number) {
+    if (NN === 0xe0) {
+      // 0x00E0 = clear display
+      // Makes every pixel equal to 0 (off)
+      this.#display = this.#display.fill(0);
+    } else if (NNN === 0x0ee && this.#SP > 0) {
+      // Ends the function and goes back to the saved address in Stack
+      this.#PC = this.#stack[this.#SP - 1];
+      this.#SP -= 1;
+    } else {
+      throw new Error("PC went to empty memory.");
+    }
+  }
+
+  #subRotineJump(NNN: number) {
+    if (this.#SP === 16) throw new Error("SP went to an overflow.");
+    // Jump to NNN, but it saves the current address to come back (sub-rotine)
+    this.#stack[this.#SP] = this.#PC; // Saves PC
+    this.#SP += 1; // Advances the pointer of the Stack
+    this.#PC = NNN;
   }
 
   // Aux function to simplify the switch inside another switch in type 8 instruction
