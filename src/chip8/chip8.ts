@@ -105,6 +105,14 @@ export default class Chip8 {
         // Put NNN in I
         this.#I = NNN;
         break;
+      case 0xb:
+        // Jumps to NNN + reg[0]
+        this.#PC = NNN + this.#registers[0];
+        break;
+      case 0xc:
+        // X = random number & NN
+        this.#registers[X] = this.#getRandomInt(256) & NN;
+        break;
       case 0xd:
         // Wraps the column and row numbers
         const sColumn = this.#registers[X] % 64;
@@ -116,11 +124,44 @@ export default class Chip8 {
         // Calls the aux function that has the main logic of the instruction.
         this.#drawOnScreen(N, sColumn, sRow);
         break;
+      case 0xf:
+        this.#fTypeSwitchCase(NN, X);
+        break;
       default:
         throw new Error("Unknown instruction: " + type);
     }
   }
 
+  // Aux function to simplify the switch case inside the type F instruction.
+  #fTypeSwitchCase(NN: number, X: number) {
+    switch (NN) {
+      case 0x1e:
+        // Adds the reg[X] in I
+        this.#I += this.#registers[X];
+        break;
+      case 0x07:
+        // X = delay timer
+        this.#registers[X] = this.#delayTimer;
+        break;
+      case 0x15:
+        // delay timer = X
+        this.#delayTimer = this.#registers[X];
+        break;
+      case 0x18:
+        // sound timer = X
+        this.#soundTimer = this.#registers[X];
+        break;
+      default:
+        throw new Error("Unknow type F instruction.");
+    }
+  }
+
+  // Aux function to get a random integer number with max.
+  #getRandomInt(max: number) {
+    return Math.floor(Math.random() * max);
+  }
+
+  // Aux function to organize better the if-else from type 0 instruction.
   #zeroType(NN: number, NNN: number) {
     if (NN === 0xe0) {
       // 0x00E0 = clear display
@@ -135,6 +176,7 @@ export default class Chip8 {
     }
   }
 
+  // Aux function to simplify the logit of the sub-rotine.
   #subRotineJump(NNN: number) {
     if (this.#SP === 16) throw new Error("SP went to an overflow.");
     // Jump to NNN, but it saves the current address to come back (sub-rotine)
@@ -146,27 +188,27 @@ export default class Chip8 {
   // Aux function to simplify the switch inside another switch in type 8 instruction
   #logicalAndMath8SwitchCase(dec: Decoded) {
     switch (dec.N) {
-      // X = Y
       case 0x0:
+        // X = Y
         this.#registers[dec.X] = this.#registers[dec.Y];
         break;
-      // X = X OR Y
       case 0x1:
+        // X = X OR Y
         this.#registers[dec.X] =
           this.#registers[dec.X] | this.#registers[dec.Y];
         break;
-      // X = X AND Y
       case 0x2:
+        // X = X AND Y
         this.#registers[dec.X] =
           this.#registers[dec.X] & this.#registers[dec.Y];
         break;
-      // X = X XOR Y
       case 0x3:
+        // X = X XOR Y
         this.#registers[dec.X] =
           this.#registers[dec.X] ^ this.#registers[dec.Y];
         break;
-      // X = X + Y
       case 0x4: {
+        // X = X + Y
         const sum = this.#registers[dec.X] + this.#registers[dec.Y];
         // If there is overflow -> reg[F] = 1 (carry)
         const carry = sum > 255 ? 1 : 0;
@@ -174,8 +216,8 @@ export default class Chip8 {
         this.#registers[0xf] = carry; // F is always the last one
         break;
       }
-      // X = X - Y (unsigned)
       case 0x5: {
+        // X = X - Y (unsigned)
         // If X >= Y -> reg[F] = 1
         const flag = this.#registers[dec.X] >= this.#registers[dec.Y] ? 1 : 0;
         this.#registers[dec.X] =
@@ -183,16 +225,16 @@ export default class Chip8 {
         this.#registers[0xf] = flag;
         break;
       }
-      // X = X >> 1
-      // reg[F] holds the bit who falls out
       case 0x6: {
+        // X = X >> 1
+        // reg[F] holds the bit who falls out
         const flag = this.#registers[dec.X] & 1;
         this.#registers[dec.X] = this.#registers[dec.X] >> 1;
         this.#registers[0xf] = flag;
         break;
       }
-      // X = Y - X (unsigned)
       case 0x7: {
+        // X = Y - X (unsigned)
         // If Y >= X -> reg[F] = 1
         const flag = this.#registers[dec.Y] >= this.#registers[dec.X] ? 1 : 0;
         this.#registers[dec.X] =
@@ -200,9 +242,9 @@ export default class Chip8 {
         this.#registers[0xf] = flag;
         break;
       }
-      // X = X << 1
-      // reg[F] holds the bit who falls out
       case 0xe: {
+        // X = X << 1
+        // reg[F] holds the bit who falls out
         const flag = (this.#registers[dec.X] >> 7) & 1;
         this.#registers[dec.X] = this.#registers[dec.X] << 1;
         this.#registers[0xf] = flag;
