@@ -21,6 +21,7 @@ export default class Chip8 {
   #delayTimer: number;
   #soundTimer: number;
   #display: Uint8Array;
+  #keyBoard: boolean[];
 
   constructor() {
     this.#memory = new Uint8Array(4096); // Memory of 4 KB
@@ -34,6 +35,7 @@ export default class Chip8 {
     this.#delayTimer = 0;
     this.#soundTimer = 0;
     this.#display = new Uint8Array(64 * 32); // Screen 64 x 32
+    this.#keyBoard = new Array(16).fill(false); // An array to control if the key is pressed or not.
   }
 
   getMemory() {
@@ -54,6 +56,10 @@ export default class Chip8 {
 
   getDisplay() {
     return this.#display;
+  }
+
+  setKey(key: number, isPressed: boolean) {
+    this.#keyBoard[key] = isPressed;
   }
 
   // Cycle function: fetch -> decode -> execute
@@ -135,6 +141,17 @@ export default class Chip8 {
 
         // Calls the aux function that has the main logic of the instruction.
         this.#drawOnScreen(N, sColumn, sRow);
+        break;
+      case 0xe:
+        if (NN === 0x9e) {
+          // Skip the instruction if the key in register X is pressed
+          if (this.#keyBoard[this.#registers[X] % 16]) this.#PC += 2;
+        } else if (NN === 0xa1) {
+          // Skip the instruction if the key in register X is NOT pressed
+          if (!this.#keyBoard[this.#registers[X] % 16]) this.#PC += 2;
+        } else {
+          throw new Error("Unknow type E instruction.");
+        }
         break;
       case 0xf:
         this.#fTypeSwitchCase(NN, X);
