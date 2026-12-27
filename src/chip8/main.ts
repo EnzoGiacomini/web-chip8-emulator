@@ -1,6 +1,5 @@
 import Chip8 from "./chip8"; // The chip.
 import loadROM from "./ROM";
-import consoleDisplay from "./consoleDisplay";
 import showCanvasDisplay from "./display";
 
 const machine = new Chip8();
@@ -22,13 +21,16 @@ fileInput.addEventListener("change", async () => {
 
   console.log("File loaded successfully");
 
-  for (let i = 0; i < 50; i++) {
-    machine.cycle();
+  function frame() {
+    // Runs 10 cycles per frame
+    // 60 frames per second
+    // so: 600 cycles per second -> 600 instructions per second
+    for (let i = 0; i < 10; i++) {
+      machine.cycle();
+    }
+    showCanvasDisplay(machine.getDisplay(), canvas);
+    requestAnimationFrame(frame);
   }
 
-  // Console test:
-  consoleDisplay(machine.getDisplay());
-
-  // Display:
-  showCanvasDisplay(machine.getDisplay(), canvas);
+  frame();
 });
