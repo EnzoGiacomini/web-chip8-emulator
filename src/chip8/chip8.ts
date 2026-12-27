@@ -109,7 +109,7 @@ export default class Chip8 {
         this.#registers[X] = this.#registers[X] + NN;
         break;
       case 0x8:
-        this.#logical8SwitchCase(decInstruction);
+        this.#logicalAndMath8SwitchCase(decInstruction);
         break;
       case 0x9:
         // if X !== Y, then jumps the next instruction
@@ -136,27 +136,70 @@ export default class Chip8 {
   }
 
   // Aux function to simplify the switch inside another switch in type 8 instruction
-  #logical8SwitchCase(dec: Decoded) {
+  #logicalAndMath8SwitchCase(dec: Decoded) {
     switch (dec.N) {
       // X = Y
-      case 0:
+      case 0x0:
         this.#registers[dec.X] = this.#registers[dec.Y];
         break;
       // X = X OR Y
-      case 1:
+      case 0x1:
         this.#registers[dec.X] =
           this.#registers[dec.X] | this.#registers[dec.Y];
         break;
       // X = X AND Y
-      case 2:
+      case 0x2:
         this.#registers[dec.X] =
           this.#registers[dec.X] & this.#registers[dec.Y];
         break;
       // X = X XOR Y
-      case 3:
+      case 0x3:
         this.#registers[dec.X] =
           this.#registers[dec.X] ^ this.#registers[dec.Y];
         break;
+      // X = X + Y
+      case 0x4: {
+        const sum = this.#registers[dec.X] + this.#registers[dec.Y];
+        // If there is overflow -> reg[F] = 1 (carry)
+        const carry = sum > 255 ? 1 : 0;
+        this.#registers[dec.X] = sum; // Uint8Array wraps the overflow
+        this.#registers[0xf] = carry; // F is always the last one
+        break;
+      }
+      // X = X - Y (unsigned)
+      case 0x5: {
+        // If X >= Y -> reg[F] = 1
+        const flag = this.#registers[dec.X] >= this.#registers[dec.Y] ? 1 : 0;
+        this.#registers[dec.X] =
+          this.#registers[dec.X] - this.#registers[dec.Y];
+        this.#registers[0xf] = flag;
+        break;
+      }
+      // X = X >> 1
+      // reg[F] holds the bit who falls out
+      case 0x6: {
+        const flag = this.#registers[dec.X] & 1;
+        this.#registers[dec.X] = this.#registers[dec.X] >> 1;
+        this.#registers[0xf] = flag;
+        break;
+      }
+      // X = Y - X (unsigned)
+      case 0x7: {
+        // If Y >= X -> reg[F] = 1
+        const flag = this.#registers[dec.Y] >= this.#registers[dec.X] ? 1 : 0;
+        this.#registers[dec.X] =
+          this.#registers[dec.Y] - this.#registers[dec.X];
+        this.#registers[0xf] = flag;
+        break;
+      }
+      // X = X << 1
+      // reg[F] holds the bit who falls out
+      case 0xe: {
+        const flag = (this.#registers[dec.X] >> 7) & 1;
+        this.#registers[dec.X] = this.#registers[dec.X] << 1;
+        this.#registers[0xf] = flag;
+        break;
+      }
       default:
         throw new Error("Unknown N in type 8 instruction.");
     }
