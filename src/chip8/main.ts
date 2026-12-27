@@ -84,7 +84,20 @@ fileInput.addEventListener("change", async () => {
 
   console.log("File loaded successfully");
 
-  function frame() {
+  let lastFrameStartTime = 0;
+
+  function frame(now: number) {
+    // We save the ticket of the frame to be able to cancel after.
+    // and we always request the next frame.
+    ticket = requestAnimationFrame(frame);
+
+    // if now - the momento the fisrt frame started is less than 16, waits
+    // else save the new time and keep going.
+    // this is important to different monitor hz (60 - 120 - 240)hz.
+    // monitor with hz there aren't * of 60hz will lose some ms (slower).
+    if (now - lastFrameStartTime < 16) return; // Too early, wait
+    lastFrameStartTime = now;
+
     // Runs 10 cycles per frame
     // 60 frames per second
     // so: 600 cycles per second -> 600 instructions per second
@@ -92,8 +105,6 @@ fileInput.addEventListener("change", async () => {
       machine.cycle();
     }
     showCanvasDisplay(machine.getDisplay(), canvas);
-    // We save the ticket of the frame to be able to cancel after.
-    ticket = requestAnimationFrame(frame);
 
     // If the soundTimer is greater than 0, turn volume 0.1 or keep it, else mute
     if (machine.getSoundTimer() > 0) {
@@ -105,5 +116,5 @@ fileInput.addEventListener("change", async () => {
     machine.updateTimers();
   }
 
-  frame();
+  frame(0);
 });
