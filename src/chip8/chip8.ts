@@ -69,6 +69,10 @@ export default class Chip8 {
           // 0x00E0 = clear display
           // Makes every pixel equal to 0 (off)
           this.#display = this.#display.fill(0);
+        } else if (NNN === 0x0ee && this.#SP > 0) {
+          // Ends the function and goes back to the saved address in Stack
+          this.#PC = this.#stack[this.#SP - 1];
+          this.#SP -= 1;
         } else {
           throw new Error("PC went to empty memory.");
         }
@@ -77,6 +81,25 @@ export default class Chip8 {
         // Jump to NNN
         this.#PC = NNN;
         break;
+      case 0x2:
+        if (this.#SP === 16) throw new Error("SP went to an overflow.");
+        // Jump to NNN, but it saves the current address to come back (sub-rotine)
+        this.#stack[this.#SP] = this.#PC; // Saves PC
+        this.#SP += 1; // Advances the pointer of the Stack
+        this.#PC = NNN;
+        break;
+      case 0x3:
+        // if X === NN, then jumps the next instruction
+        if (this.#registers[X] === NN) this.#PC += 2;
+        break;
+      case 0x4:
+        // if X !== NN, then jumps the next instruction
+        if (this.#registers[X] !== NN) this.#PC += 2;
+        break;
+      case 0x5:
+        // if X === Y, then jumps the next instruction
+        if (this.#registers[X] === this.#registers[Y]) this.#PC += 2;
+        break;
       case 0x6:
         // Put NN in register X
         this.#registers[X] = NN;
@@ -84,6 +107,10 @@ export default class Chip8 {
       case 0x7:
         // Add NN to register X
         this.#registers[X] = this.#registers[X] + NN;
+        break;
+      case 0x9:
+        // if X !== Y, then jumps the next instruction
+        if (this.#registers[X] !== this.#registers[Y]) this.#PC += 2;
         break;
       case 0xa:
         // Put NNN in I
