@@ -16,7 +16,7 @@ export default function showCanvasDisplay(
   for (let i = 0; i < 32; i++) {
     for (let j = 0; j < 64; j++) {
       display[i * 64 + j] === 1
-        ? (ctx.fillStyle = "white")
+        ? (ctx.fillStyle = "yellow")
         : (ctx.fillStyle = "black");
 
       ctx.fillRect(
