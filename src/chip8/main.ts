@@ -4,11 +4,9 @@ import showCanvasDisplay from "./display"; // Display function
 
 const fileInput = document.querySelector<HTMLInputElement>("#ROM-FILE")!; // File input from HTML
 const canvas = document.querySelector<HTMLCanvasElement>("#main-canvas")!; // Canvas from HTML
-const ctx = canvas.getContext("2d")!; // The "paintbrush" of the canvas
 
-// Starts the display off.
-ctx.fillStyle = "black";
-ctx.fillRect(0, 0, 640, 320);
+// Starts the display with every pixel off
+showCanvasDisplay(new Uint8Array(64 * 32), canvas);
 
 // Number of the next requested frame, used to cancel it
 let ticket = 0;
