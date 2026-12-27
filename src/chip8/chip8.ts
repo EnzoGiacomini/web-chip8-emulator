@@ -163,6 +163,10 @@ export default class Chip8 {
         // sound timer = X
         this.#soundTimer = this.#registers[X];
         break;
+      case 0x29:
+        // Puts in I the address of the character reg[X] (0 to F)
+        this.#I = FONT_START + (this.#registers[X] % 16) * 5;
+        break;
       case 0x33: {
         // Gets the number from reg[X] and put every digit in a sequence of the memory from I
         if (this.#I + 2 > 0xfff) {
