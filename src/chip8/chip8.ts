@@ -160,6 +160,26 @@ export default class Chip8 {
         // sound timer = X
         this.#soundTimer = this.#registers[X];
         break;
+      case 0x33: {
+        // Gets the number from reg[X] and put every digit in a sequence of the memory from I
+        if (this.#I + 2 > 0xfff) {
+          throw new Error(
+            "Index tried to reach an address outside of the memory",
+          );
+        }
+
+        const data = this.#registers[X];
+        const hundred = Math.floor(data / 100);
+        const tenth = Math.floor(data / 10) % 10;
+        const unit = data % 10;
+        const digits = [hundred, tenth, unit];
+
+        for (let i = 0; i < 3; i++) {
+          this.#memory[this.#I + i] = digits[i];
+        }
+
+        break;
+      }
       case 0x55: {
         // Copies all 0 to X registers to the memory, starting at I
         const maxReg = X;
