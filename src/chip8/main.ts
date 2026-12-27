@@ -37,6 +37,8 @@ fileInput.addEventListener("change", async () => {
     showCanvasDisplay(machine.getDisplay(), canvas);
     // We save the ticket of the frame to be able to cancel after.
     ticket = requestAnimationFrame(frame);
+    // Update the timers 60 times per second
+    machine.updateTimers();
   }
 
   frame();

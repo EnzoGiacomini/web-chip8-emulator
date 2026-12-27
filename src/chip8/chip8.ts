@@ -60,6 +60,15 @@ export default class Chip8 {
     this.#execute(decInstruction);
   }
 
+  updateTimers() {
+    if (this.#delayTimer > 0) {
+      this.#delayTimer--;
+    }
+    if (this.#soundTimer > 0) {
+      this.#soundTimer--;
+    }
+  }
+
   // Execute function: receives the decoded instruction and executes it
   #execute(decInstruction: Decoded) {
     const { type, X, Y, N, NN, NNN } = decInstruction;
