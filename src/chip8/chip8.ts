@@ -108,6 +108,9 @@ export default class Chip8 {
         // Add NN to register X
         this.#registers[X] = this.#registers[X] + NN;
         break;
+      case 0x8:
+        this.#logical8SwitchCase(decInstruction);
+        break;
       case 0x9:
         // if X !== Y, then jumps the next instruction
         if (this.#registers[X] !== this.#registers[Y]) this.#PC += 2;
@@ -129,6 +132,33 @@ export default class Chip8 {
         break;
       default:
         throw new Error("Unknown instruction: " + type);
+    }
+  }
+
+  // Aux function to simplify the switch inside another switch in type 8 instruction
+  #logical8SwitchCase(dec: Decoded) {
+    switch (dec.N) {
+      // X = Y
+      case 0:
+        this.#registers[dec.X] = this.#registers[dec.Y];
+        break;
+      // X = X OR Y
+      case 1:
+        this.#registers[dec.X] =
+          this.#registers[dec.X] | this.#registers[dec.Y];
+        break;
+      // X = X AND Y
+      case 2:
+        this.#registers[dec.X] =
+          this.#registers[dec.X] & this.#registers[dec.Y];
+        break;
+      // X = X XOR Y
+      case 3:
+        this.#registers[dec.X] =
+          this.#registers[dec.X] ^ this.#registers[dec.Y];
+        break;
+      default:
+        throw new Error("Unknown N in type 8 instruction.");
     }
   }
 
