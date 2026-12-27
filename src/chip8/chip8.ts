@@ -172,6 +172,17 @@ export default class Chip8 {
         // X = delay timer
         this.#registers[X] = this.#delayTimer;
         break;
+      case 0x0a: {
+        // Waits until a key is pressed and puts the key pressed in reg[X]
+        const indexOfKey = this.#keyBoard.indexOf(true); // check if there's any key pressed
+        if (indexOfKey === -1) {
+          this.#PC -= 2; // Goes back to the same instruction (loops until a key is pressed)
+        } else {
+          this.#registers[X] = indexOfKey;
+        }
+
+        break;
+      }
       case 0x15:
         // delay timer = X
         this.#delayTimer = this.#registers[X];
