@@ -64,6 +64,10 @@ export default class Chip8 {
     this.#keyBoard[key] = isPressed;
   }
 
+  getSoundTimer() {
+    return this.#soundTimer;
+  }
+
   // Cycle function: fetch -> decode -> execute
   cycle() {
     const instruction = this.#fetchInstruction();

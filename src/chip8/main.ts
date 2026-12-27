@@ -51,6 +51,18 @@ window.addEventListener("keyup", (e) => {
   chipReference?.setKey(action, false);
 });
 
+// Audio:
+
+const audio = new AudioContext();
+const bip = audio.createOscillator();
+const volume = audio.createGain();
+volume.gain.value = 0; // Starts muted
+bip.connect(volume);
+volume.connect(audio.destination);
+
+// Starts audio when browser opens
+bip.start();
+
 fileInput.addEventListener("change", async () => {
   const machine = new Chip8(); // Creates a new chip8 every new ROM.
 
@@ -60,8 +72,13 @@ fileInput.addEventListener("change", async () => {
 
   // Cancels the old frame at the start, so when the new ROM is send, it cancel the frame of the old one.
   cancelAnimationFrame(ticket);
+  // Stop the old sound
+  volume.gain.value = 0;
 
   await loadROM(file, machine.getMemory());
+
+  // After loading the ROM, resume the audio
+  await audio.resume();
 
   chipReference = machine; // Reference to the chip, so keydown and keyup can work outside of this addEventListener
 
@@ -77,6 +94,13 @@ fileInput.addEventListener("change", async () => {
     showCanvasDisplay(machine.getDisplay(), canvas);
     // We save the ticket of the frame to be able to cancel after.
     ticket = requestAnimationFrame(frame);
+
+    // If the soundTimer is greater than 0, turn volume 0.1 or keep it, else mute
+    if (machine.getSoundTimer() > 0) {
+      volume.gain.value = 0.1;
+    } else {
+      volume.gain.value = 0;
+    }
     // Update the timers 60 times per second
     machine.updateTimers();
   }
