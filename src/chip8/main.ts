@@ -1,10 +1,10 @@
 import Chip8 from "./chip8"; // The chip.
-import loadROM from "./ROM";
-import showCanvasDisplay from "./display";
+import loadROM from "./ROM"; // ROM functions
+import showCanvasDisplay from "./display"; // Display function
 
-const fileInput = document.querySelector<HTMLInputElement>("#ROM-FILE")!;
-const canvas = document.querySelector<HTMLCanvasElement>("#main-canvas")!;
-const ctx = canvas.getContext("2d")!;
+const fileInput = document.querySelector<HTMLInputElement>("#ROM-FILE")!; // File input from HTML
+const canvas = document.querySelector<HTMLCanvasElement>("#main-canvas")!; // Canvas from HTML
+const ctx = canvas.getContext("2d")!; // Pincel of canvas
 
 // Starts the display off.
 ctx.fillStyle = "black";
@@ -38,7 +38,7 @@ const CONTROLS: Record<string, number> = {
 
 // addEventListener of keydown and keyup to communicate with chip8
 window.addEventListener("keydown", (e) => {
-  const action = CONTROLS[e.key.toUpperCase()];
+  const action = CONTROLS[e.key.toUpperCase()]; // Gets the real value of the keyboard for chip8
   if (action === undefined) return;
 
   chipReference?.setKey(action, true);
@@ -57,16 +57,18 @@ const audio = new AudioContext();
 const bip = audio.createOscillator();
 const volume = audio.createGain();
 volume.gain.value = 0; // Starts muted
+// Connect
 bip.connect(volume);
 volume.connect(audio.destination);
 
 // Starts audio when browser opens
 bip.start();
 
+// Runs when the ROM is choose by the user
 fileInput.addEventListener("change", async () => {
   const machine = new Chip8(); // Creates a new chip8 every new ROM.
 
-  const file = fileInput.files?.[0];
+  const file = fileInput.files?.[0]; // Gets the file
 
   if (!file) return;
 
@@ -75,6 +77,7 @@ fileInput.addEventListener("change", async () => {
   // Stop the old sound
   volume.gain.value = 0;
 
+  // Load ROM file to memory
   await loadROM(file, machine.getMemory());
 
   // After loading the ROM, resume the audio
@@ -82,10 +85,11 @@ fileInput.addEventListener("change", async () => {
 
   chipReference = machine; // Reference to the chip, so keydown and keyup can work outside of this addEventListener
 
-  console.log("File loaded successfully");
-
+  // Controls the time when the frame started, so we can control the different hzs.
   let lastFrameStartTime = 0;
 
+  // It's like a loop to run the game.
+  // It runs 60 frames per second
   function frame(now: number) {
     // We save the ticket of the frame to be able to cancel after.
     // and we always request the next frame.
@@ -105,6 +109,8 @@ fileInput.addEventListener("change", async () => {
     for (let i = 0; i < 10; i++) {
       machine.cycle();
     }
+
+    // Update the canvas according to the display
     showCanvasDisplay(machine.getDisplay(), canvas);
 
     // If the soundTimer is greater than 0, turn volume 0.1 or keep it, else mute
@@ -113,9 +119,11 @@ fileInput.addEventListener("change", async () => {
     } else {
       volume.gain.value = 0;
     }
+
     // Update the timers 60 times per second
     machine.updateTimers();
   }
 
+  // Call the first frame (start the chip8)
   frame(0);
 });

@@ -8,6 +8,7 @@ async function ROMtoArrayOfBytes(file: File) {
   return bytes;
 }
 
+// Auxiliary function who takes the bytes array to memory
 function bytesToMemory(bytes: Uint8Array, memory: Uint8Array) {
   // Checks if the ROM is bigger than the memory can hold.
   if (bytes.length > memory.length - PROGRAM_START) {

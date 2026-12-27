@@ -40,32 +40,29 @@ export default class Chip8 {
     this.#keyPressed = undefined; // The key that FX0A is waiting for (undefined = no key)
   }
 
+  // Getters to acess private variable
   getMemory() {
     return this.#memory;
   }
-
   getRegisters() {
     return this.#registers;
   }
-
   getIndex() {
     return this.#I;
   }
-
   getPC() {
     return this.#PC;
   }
-
   getDisplay() {
     return this.#display;
   }
-
-  setKey(key: number, isPressed: boolean) {
-    this.#keyBoard[key] = isPressed;
-  }
-
   getSoundTimer() {
     return this.#soundTimer;
+  }
+
+  // Setter used to set true or false the pressed key
+  setKey(key: number, isPressed: boolean) {
+    this.#keyBoard[key] = isPressed;
   }
 
   // Cycle function: fetch -> decode -> execute
@@ -75,6 +72,7 @@ export default class Chip8 {
     this.#execute(decInstruction);
   }
 
+  // Update the timers - if timer is greater than 0, subtract.
   updateTimers() {
     if (this.#delayTimer > 0) {
       this.#delayTimer--;
@@ -85,6 +83,7 @@ export default class Chip8 {
   }
 
   // Execute function: receives the decoded instruction and executes it
+  // a really big switch case
   #execute(decInstruction: Decoded) {
     const { type, X, Y, N, NN, NNN } = decInstruction;
     switch (type) {
@@ -138,26 +137,10 @@ export default class Chip8 {
         this.#registers[X] = this.#getRandomInt(256) & NN;
         break;
       case 0xd:
-        // Wraps the column and row numbers
-        const sColumn = this.#registers[X] % 64;
-        const sRow = this.#registers[Y] % 32;
-
-        // Register F (15) is used to know if two images touched, so we make sure that it starts at 0
-        this.#registers[0xf] = 0;
-
-        // Calls the aux function that has the main logic of the instruction.
-        this.#drawOnScreen(N, sColumn, sRow);
+        this.#drawType(X, Y, N);
         break;
       case 0xe:
-        if (NN === 0x9e) {
-          // Skip the instruction if the key in register X is pressed
-          if (this.#keyBoard[this.#registers[X] % 16]) this.#PC += 2;
-        } else if (NN === 0xa1) {
-          // Skip the instruction if the key in register X is NOT pressed
-          if (!this.#keyBoard[this.#registers[X] % 16]) this.#PC += 2;
-        } else {
-          throw new Error("Unknow type E instruction.");
-        }
+        this.#keySkipInstruction(NN, X);
         break;
       case 0xf:
         this.#fTypeSwitchCase(NN, X);
@@ -165,6 +148,32 @@ export default class Chip8 {
       default:
         throw new Error("Unknown instruction: " + type);
     }
+  }
+
+  // Aux function to shorter the key skip instruction (0xe)
+  #keySkipInstruction(NN: number, X: number) {
+    if (NN === 0x9e) {
+      // Skip the instruction if the key in register X is pressed
+      if (this.#keyBoard[this.#registers[X] % 16]) this.#PC += 2;
+    } else if (NN === 0xa1) {
+      // Skip the instruction if the key in register X is NOT pressed
+      if (!this.#keyBoard[this.#registers[X] % 16]) this.#PC += 2;
+    } else {
+      throw new Error("Unknow type E instruction.");
+    }
+  }
+
+  // Aux function to shorter the draw type (0xd)
+  #drawType(X: number, Y: number, N: number) {
+    // Wraps the column and row numbers
+    const sColumn = this.#registers[X] % 64;
+    const sRow = this.#registers[Y] % 32;
+
+    // Register F (15) is used to know if two images touched, so we make sure that it starts at 0
+    this.#registers[0xf] = 0;
+
+    // Calls the aux function that has the main logic of the instruction.
+    this.#drawOnScreen(N, sColumn, sRow);
   }
 
   // Aux function to simplify the switch case inside the type F instruction.
