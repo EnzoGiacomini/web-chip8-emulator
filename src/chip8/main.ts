@@ -2,8 +2,6 @@ import Chip8 from "./chip8"; // The chip.
 import loadROM from "./ROM";
 import showCanvasDisplay from "./display";
 
-const machine = new Chip8();
-
 const fileInput = document.querySelector<HTMLInputElement>("#ROM-FILE")!;
 const canvas = document.querySelector<HTMLCanvasElement>("#main-canvas")!;
 const ctx = canvas.getContext("2d")!;
@@ -12,10 +10,18 @@ const ctx = canvas.getContext("2d")!;
 ctx.fillStyle = "black";
 ctx.fillRect(0, 0, 640, 320);
 
+// Controls the loops
+let ticket = 0;
+
 fileInput.addEventListener("change", async () => {
+  const machine = new Chip8(); // Creates a new chip8 every new ROM.
+
   const file = fileInput.files?.[0];
 
   if (!file) return;
+
+  // Cancels the old frame at the start, so when the new ROM is send, it cancel the frame of the old one.
+  cancelAnimationFrame(ticket);
 
   await loadROM(file, machine.getMemory());
 
@@ -29,7 +35,8 @@ fileInput.addEventListener("change", async () => {
       machine.cycle();
     }
     showCanvasDisplay(machine.getDisplay(), canvas);
-    requestAnimationFrame(frame);
+    // We save the ticket of the frame to be able to cancel after.
+    ticket = requestAnimationFrame(frame);
   }
 
   frame();
