@@ -6,11 +6,21 @@
         <meta name="viewport" content="width=device-width, initial-scale=1.0" />
         <title>web-chip8-emulator</title>
     </head>
-    <body>
-        <div id="app">
+    <body style="margin: 0; display: flex; justify-content: center">
+        <div
+            id="app"
+            style="
+                flex-direction: column;
+                display: flex;
+                align-items: center;
+                text-align: center;
+            "
+        >
             <label for="ROM-FILE">Choose a ROM file:</label>
             <br />
             <input type="file" id="ROM-FILE" name="ROM-FILE" accept=".ch8" />
+            <br />
+            <canvas id="main-canvas" width="640" height="320"></canvas>
         </div>
         <script type="module" src="/src/chip8/main.ts"></script>
     </body>
