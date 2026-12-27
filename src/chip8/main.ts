@@ -101,7 +101,8 @@ fileInput.addEventListener("change", async () => {
     // Runs 10 cycles per frame
     // 60 frames per second
     // so: 600 cycles per second -> 600 instructions per second
-    for (let i = 0; i < 15; i++) {
+    // depending on the game ROM, it will be necessary to change the value of cycles per frame
+    for (let i = 0; i < 10; i++) {
       machine.cycle();
     }
     showCanvasDisplay(machine.getDisplay(), canvas);
