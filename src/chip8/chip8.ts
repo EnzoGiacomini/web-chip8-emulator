@@ -160,6 +160,36 @@ export default class Chip8 {
         // sound timer = X
         this.#soundTimer = this.#registers[X];
         break;
+      case 0x55: {
+        // Copies all 0 to X registers to the memory, starting at I
+        const maxReg = X;
+
+        if (this.#I + maxReg > 0xfff) {
+          throw new Error(
+            "Index tried to reach an address outside of the memory",
+          );
+        }
+
+        for (let i = 0; i <= maxReg; i++) {
+          this.#memory[this.#I + i] = this.#registers[i];
+        }
+        break;
+      }
+      case 0x65: {
+        // Copies memory into regs from 0 to X, starting at I
+        const maxReg = X;
+
+        if (this.#I + maxReg > 0xfff) {
+          throw new Error(
+            "Index tried to reach an address outside of the memory",
+          );
+        }
+
+        for (let i = 0; i <= maxReg; i++) {
+          this.#registers[i] = this.#memory[this.#I + i];
+        }
+        break;
+      }
       default:
         throw new Error("Unknow type F instruction.");
     }
