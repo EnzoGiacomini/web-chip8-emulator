@@ -2,11 +2,11 @@ import Keypad from "./components/Keypad";
 import Title from "./components/Title";
 import ROMInput from "./components/ROMInput";
 import Screen from "./components/Screen";
-import Game from "./components/Game";
+import GameList from "./components/GameList";
 
 export default function App() {
   return (
-    <div className="flex flex-col gap-8 p-8">
+    <div className="flex flex-col gap-8 p-4">
       <Title />
 
       {/* 3 columns: left (free space), middle (size of the chip-8), right (free space) */}
@@ -14,13 +14,7 @@ export default function App() {
         {/* Left */}
         <div className="flex flex-col items-center gap-8 bg-gray-100 rounded-2xl justify-start p-8">
           <ROMInput />
-          <p>List of games:</p>
-          <Game
-            img="/gamesImg/pong.png"
-            name="Pong"
-            year={1990}
-            author="David Winter"
-          />
+          <GameList />
         </div>
 
         {/* Middle */}

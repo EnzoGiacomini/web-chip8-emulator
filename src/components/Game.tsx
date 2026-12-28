@@ -2,7 +2,7 @@ import { loadGame } from "../chip8/main";
 
 interface GameProps {
   name: string;
-  year: number;
+  year: string;
   author: string;
   img: string;
 }
