@@ -2,13 +2,13 @@ import Chip8 from "./chip8"; // The chip.
 import loadROM from "./ROM"; // ROM functions
 import showCanvasDisplay from "./display"; // Display function
 
-const fileInput = document.querySelector<HTMLInputElement>("#ROM-FILE")!; // File input from HTML
-const canvas = document.querySelector<HTMLCanvasElement>("#main-canvas")!; // Canvas from HTML
-const ctx = canvas.getContext("2d")!; // The "paintbrush" of the canvas
+let canvas: HTMLCanvasElement | undefined;
 
-// Starts the display off.
-ctx.fillStyle = "black";
-ctx.fillRect(0, 0, 640, 320);
+export function connectCanvas(element: HTMLCanvasElement) {
+  canvas = element;
+  // Starts the display with every pixel off
+  showCanvasDisplay(new Uint8Array(64 * 32), canvas);
+}
 
 // Number of the next requested frame, used to cancel it
 let ticket = 0;
@@ -65,12 +65,8 @@ volume.connect(audio.destination);
 beep.start();
 
 // Runs when the user chooses a ROM
-fileInput.addEventListener("change", async () => {
+export async function loadGame(file: File) {
   const machine = new Chip8(); // Creates a new chip8 for every new ROM
-
-  const file = fileInput.files?.[0]; // Gets the file
-
-  if (!file) return;
 
   // Cancels the next frame of the old ROM, so only one game runs at a time
   cancelAnimationFrame(ticket);
@@ -108,7 +104,7 @@ fileInput.addEventListener("change", async () => {
     }
 
     // Updates the canvas according to the display
-    showCanvasDisplay(machine.getDisplay(), canvas);
+    if (canvas) showCanvasDisplay(machine.getDisplay(), canvas);
 
     // If the sound timer is greater than 0, plays the beep. Otherwise, mutes it
     if (machine.getSoundTimer() > 0) {
@@ -123,4 +119,4 @@ fileInput.addEventListener("change", async () => {
 
   // Calls the first frame (starts the chip8)
   frame(0);
-});
+}
