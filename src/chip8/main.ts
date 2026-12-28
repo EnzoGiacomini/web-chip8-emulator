@@ -7,6 +7,7 @@ let canvas: HTMLCanvasElement | undefined;
 export function connectCanvas(element: HTMLCanvasElement) {
   canvas = element;
   // Starts the display with every pixel off
+  showCanvasDisplay(new Uint8Array(64 * 32), canvas);
 }
 
 // Number of the next requested frame, used to cancel it
