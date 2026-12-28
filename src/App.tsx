@@ -3,6 +3,7 @@ import Title from "./components/Title";
 import ROMInput from "./components/ROMInput";
 import Screen from "./components/Screen";
 import GameList from "./components/GameList";
+import Info from "./components/Info";
 
 export default function App() {
   return (
@@ -24,6 +25,9 @@ export default function App() {
         </div>
 
         {/* Right: empty for now */}
+        <div className="flex flex-col items-center gap-8 bg-gray-100 rounded-2xl justify-start p-8">
+          <Info />
+        </div>
       </div>
     </div>
   );
