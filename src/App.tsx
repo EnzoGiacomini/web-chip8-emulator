@@ -4,6 +4,7 @@ import ROMInput from "./components/ROMInput";
 import Screen from "./components/Screen";
 import GameList from "./components/GameList";
 import Info from "./components/Info";
+import WhatIsChip8 from "./components/WhatIsChip8";
 
 export default function App() {
   return (
@@ -29,6 +30,8 @@ export default function App() {
           <Info />
         </div>
       </div>
+
+      <WhatIsChip8 />
     </div>
   );
 }
